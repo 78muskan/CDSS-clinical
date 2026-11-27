@@ -14,6 +14,7 @@ from components.evidence import evidence_page
 from components.performance import performance_page
 from components.history import history_page
 from components.system import system_page
+from components.advanced_analytics import advanced_analytics_page
 from components.evaluation import evaluation_page
 
 
@@ -37,6 +38,7 @@ PAGES = {
     "Performance Analytics": performance_page,
     "Query History": history_page,
     "RAG Evaluation": evaluation_page,
+    "Advanced Analytics": advanced_analytics_page,
     "System Monitoring": system_page
 }
 

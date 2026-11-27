@@ -17,3 +17,9 @@ data/embeddings/*
 .vscode/
 
 database/evaluation.db*
+.env.*
+node_modules/
+frontend/dist/
+database/*.db
+database/*.db-*
+evaluation/evidence_review.txt
