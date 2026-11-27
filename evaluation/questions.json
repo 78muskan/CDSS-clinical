@@ -1,0 +1,22 @@
+﻿[
+  {"id":"Q001","category":"Diagnosis","question":"What office blood pressure measurements are used to identify possible hypertension in adults?"},
+  {"id":"Q002","category":"Diagnosis","question":"How is ambulatory blood pressure monitoring used to confirm hypertension?"},
+  {"id":"Q003","category":"Diagnosis","question":"How is home blood pressure monitoring used to confirm hypertension?"},
+  {"id":"Q004","category":"Diagnosis","question":"What is white coat hypertension and how is it identified?"},
+  {"id":"Q005","category":"Measurement","question":"What procedures should be followed when measuring blood pressure in adults?"},
+  {"id":"Q006","category":"Measurement","question":"When do hypertension guidelines recommend measuring blood pressure in both arms?"},
+  {"id":"Q007","category":"Measurement","question":"How do hypertension guidelines describe assessment of postural blood pressure?"},
+  {"id":"Q008","category":"Investigations","question":"What initial investigations are recommended when assessing adults with hypertension?"},
+  {"id":"Q009","category":"Risk assessment","question":"How should cardiovascular risk be assessed in adults with hypertension?"},
+  {"id":"Q010","category":"Complications","question":"What forms of target organ damage are associated with hypertension?"},
+  {"id":"Q011","category":"Lifestyle","question":"What lifestyle interventions are recommended in hypertension guidelines?"},
+  {"id":"Q012","category":"Lifestyle","question":"What recommendations do hypertension guidelines provide regarding dietary sodium?"},
+  {"id":"Q013","category":"Management","question":"What factors determine when pharmacological treatment for hypertension should be considered?"},
+  {"id":"Q014","category":"Management","question":"What medication classes are discussed as initial treatment options in adult hypertension guidelines?"},
+  {"id":"Q015","category":"Management","question":"How do hypertension guidelines describe combination medication therapy?"},
+  {"id":"Q016","category":"Monitoring","question":"What follow-up intervals are recommended after starting antihypertensive treatment?"},
+  {"id":"Q017","category":"Monitoring","question":"What blood pressure treatment targets are described for different adult age groups?"},
+  {"id":"Q018","category":"Special populations","question":"What considerations apply when managing hypertension in older adults?"},
+  {"id":"Q019","category":"Complications","question":"What findings do indexed hypertension guidelines identify as requiring urgent specialist assessment?"},
+  {"id":"Q020","category":"Monitoring","question":"What information should be reviewed during routine hypertension follow-up?"}
+]

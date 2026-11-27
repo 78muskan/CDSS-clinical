@@ -79,3 +79,9 @@ app.add_middleware(
     IndexGateMiddleware,
     manager=manager
 )
+
+# Phase 8 - RAG evaluation extension
+
+from backend.routers.evaluation import router as evaluation_router
+
+app.include_router(evaluation_router)

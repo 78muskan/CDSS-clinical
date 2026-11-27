@@ -1,4 +1,4 @@
-﻿import streamlit as st
+import streamlit as st
 
 from services.api_client import (
     CDSSClient,
@@ -14,6 +14,7 @@ from components.evidence import evidence_page
 from components.performance import performance_page
 from components.history import history_page
 from components.system import system_page
+from components.evaluation import evaluation_page
 
 
 st.set_page_config(
@@ -35,6 +36,7 @@ PAGES = {
     "Evidence Inspector": evidence_page,
     "Performance Analytics": performance_page,
     "Query History": history_page,
+    "RAG Evaluation": evaluation_page,
     "System Monitoring": system_page
 }
 
