@@ -1,11 +1,11 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 
 import {
   useQuery,
   useQueryClient
 } from "@tanstack/react-query";
 
-import ReactMarkdown from "react-markdown";
+import CitationAnswer from "../components/assistant/CitationAnswer";
 import { toast } from "sonner";
 
 import {
@@ -240,9 +240,10 @@ export default function QueryHistory() {
                 </summary>
 
                 <div className="markdown mt-5">
-                  <ReactMarkdown>
-                    {item.answer}
-                  </ReactMarkdown>
+                  <CitationAnswer
+                    answer={item.answer}
+                    sources={item.sources}
+                  />
                 </div>
 
                 <div className="space-y-3 mt-4">

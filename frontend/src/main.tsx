@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import ReactDOM from "react-dom/client";
 
 import {
@@ -14,6 +14,7 @@ import {
 } from "./providers/ThemeProvider";
 
 import App from "./App";
+import { EvidenceProvider } from "./providers/EvidenceProvider";
 
 import "./index.css";
 
@@ -50,7 +51,9 @@ ReactDOM.createRoot(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <Application />
+        <EvidenceProvider>
+          <Application />
+        </EvidenceProvider>
       </ThemeProvider>
     </QueryClientProvider>
   </React.StrictMode>

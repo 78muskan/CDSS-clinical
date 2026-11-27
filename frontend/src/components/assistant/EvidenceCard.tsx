@@ -1,4 +1,5 @@
-﻿import { FileText, ChevronDown } from "lucide-react";
+import { FileText, ChevronDown, ExternalLink } from "lucide-react";
+import { useEvidence } from "../../providers/EvidenceProvider";
 
 import type { EvidenceSource } from "../../types/api";
 
@@ -7,6 +8,7 @@ export default function EvidenceCard({
 }: {
   source: EvidenceSource;
 }) {
+  const { openEvidence } = useEvidence();
   const score = source.similarity;
 
   const barWidth = Number.isFinite(score)
@@ -56,6 +58,16 @@ export default function EvidenceCard({
           style={{ width: `${barWidth}%` }}
         />
       </div>
+
+
+      <button
+        type="button"
+        className="button button-secondary mt-4 w-full"
+        onClick={() => openEvidence(source)}
+      >
+        <ExternalLink size={15} />
+        Open original PDF page {source.page}
+      </button>
 
       <details className="mt-4">
         <summary className="flex items-center justify-between

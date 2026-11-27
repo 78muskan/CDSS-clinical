@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 import {
   useMutation,
@@ -6,7 +6,7 @@ import {
   useQueryClient
 } from "@tanstack/react-query";
 
-import ReactMarkdown from "react-markdown";
+import CitationAnswer from "../components/assistant/CitationAnswer";
 import { toast } from "sonner";
 
 import {
@@ -80,6 +80,8 @@ export default function ClinicalAssistant() {
     onSuccess: result => {
       setAnswers(previous => [...previous, result]);
       setQuestion("");
+      setPrivacyConfirmed(false);
+      setEvidenceSearch("");
 
       queryClient.invalidateQueries({
         queryKey: ["stats"]
@@ -95,7 +97,44 @@ export default function ClinicalAssistant() {
     }
   });
 
+
   const latest = answers.at(-1);
+
+  const endRef = useRef<HTMLDivElement>(null);
+
+  const [evidenceSearch, setEvidenceSearch] =
+    useState("");
+
+  const filteredEvidence = (latest?.sources || [])
+    .filter(source => {
+
+      const text = [
+        source.id,
+        source.source,
+        source.text,
+        source.page
+      ].join(" ").toLowerCase();
+
+      return text.includes(
+        evidenceSearch.toLowerCase()
+      );
+    });
+
+  useEffect(() => {
+
+    if (!latest && !mutation.isPending) return;
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    endRef.current?.scrollIntoView({
+      behavior: reduceMotion ? "instant" : "smooth",
+      block: "nearest"
+    });
+
+  }, [latest?.query_id, mutation.isPending]);
+
 
   const ready =
     !health.isError &&
@@ -305,9 +344,10 @@ export default function ClinicalAssistant() {
                     </p>
 
                     <div className="markdown mt-4">
-                      <ReactMarkdown>
-                        {item.answer}
-                      </ReactMarkdown>
+                      <CitationAnswer
+                        answer={item.answer}
+                        sources={item.sources}
+                      />
                     </div>
 
                     <p className="muted text-xs mt-4">
@@ -414,10 +454,12 @@ export default function ClinicalAssistant() {
                 message={getErrorMessage(mutation.error)}
               />
             )}
+            <div ref={endRef} />
+
           </div>
 
           <form
-            className="border-t divider pt-5"
+            className="clinical-composer border-t divider pt-5"
             onSubmit={event => {
               event.preventDefault();
               submit();
@@ -527,13 +569,36 @@ export default function ClinicalAssistant() {
               </div>
             </div>
 
+            <input
+              className="field mt-5 text-sm"
+              aria-label="Search current evidence"
+              placeholder="Search source or page..."
+              value={evidenceSearch}
+              onChange={event =>
+                setEvidenceSearch(event.target.value)
+              }
+            />
+
+            <p className="muted text-xs mt-3">
+              Showing {filteredEvidence.length} of
+              {" "}{latest?.sources.length || 0} passages
+            </p>
+
             <div className="mt-5 space-y-4">
-              {latest?.sources.map((source, index) => (
+              {filteredEvidence.map((source, index) => (
                 <EvidenceCard
-                  key={`${latest.query_id}-${index}`}
+                  key={`${latest?.query_id}-${source.chunk_id ?? index}-${index}`}
                   source={source}
                 />
               ))}
+
+              {latest?.sources.length &&
+               filteredEvidence.length === 0 ? (
+                <EmptyState
+                  title="No matching passages"
+                  description="Change or clear the evidence search."
+                />
+              ) : null}
 
               {!latest?.sources.length && (
                 <EmptyState

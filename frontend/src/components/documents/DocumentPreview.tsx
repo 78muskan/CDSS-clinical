@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import * as Dialog from "@radix-ui/react-dialog";
 
@@ -26,9 +26,11 @@ import {
 
 export default function DocumentPreview({
   name,
+  page = 1,
   onClose
 }: {
   name: string | null;
+  page?: number;
   onClose: () => void;
 }) {
 
@@ -140,7 +142,7 @@ export default function DocumentPreview({
                 <>
 
                   <a
-                    href={url}
+                    href={`${url}#page=${Math.max(1, page)}`}
                     target="_blank"
                     rel="noreferrer"
                     className="button button-secondary"
@@ -188,7 +190,7 @@ export default function DocumentPreview({
 
               <iframe
                 title="Medical guideline PDF"
-                src={`${url}#page=1`}
+                src={`${url}#page=${Math.max(1, page)}`}
                 className="w-full h-full border-0"
               />
 
