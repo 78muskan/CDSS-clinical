@@ -1,5 +1,6 @@
-﻿import {
+import {
   LayoutDashboard,
+  ClipboardList,
   BrainCircuit,
   LibraryBig,
   History,
@@ -17,6 +18,12 @@ export const navigation = [
     label: "Clinical Copilot",
     path: "/assistant",
     icon: BrainCircuit
+  },
+
+  {
+    label: "Clinical Cases",
+    path: "/cases",
+    icon: ClipboardList
   },
   {
     label: "Knowledge Base",

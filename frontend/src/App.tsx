@@ -1,4 +1,4 @@
-﻿import {
+import {
   BrowserRouter,
   Routes,
   Route,
@@ -8,6 +8,7 @@
 import MainLayout from "./components/layout/MainLayout";
 
 import Dashboard from "./pages/Dashboard";
+import ClinicalCases from "./pages/ClinicalCases";
 import ClinicalAssistant from "./pages/ClinicalAssistant";
 import KnowledgeBase from "./pages/DocumentManager";
 import EvidenceExplorer from "./pages/EvidenceExplorer";
@@ -20,6 +21,8 @@ export default function App() {
       <Routes>
         <Route element={<MainLayout />}>
           <Route index element={<Dashboard />} />
+
+          <Route path="cases" element={<ClinicalCases />} />
 
           <Route
             path="assistant"

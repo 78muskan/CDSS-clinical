@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 :root {
   font-family: Inter, "Segoe UI", system-ui, sans-serif;
@@ -386,3 +386,72 @@ button, a, input, textarea, select, summary {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* PHASE 5 EVIDENCE INTERACTIONS */
+
+.clinical-composer {
+  position: sticky;
+  bottom: 0;
+  background: var(--surface);
+  padding-bottom: 14px;
+  z-index: 10;
+  box-shadow: 0 -14px 22px -20px rgba(15, 23, 42, .3);
+}
+
+.citation-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  margin: 0 3px;
+  vertical-align: baseline;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--primary-text);
+  background: var(--primary-soft);
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.citation-button:hover {
+  border-color: var(--primary);
+}
+
+.citation-unverified {
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: 5px;
+  padding: 2px 5px;
+}
+
+@media (max-width: 640px) {
+
+  .clinical-composer {
+    position: static;
+    box-shadow: none;
+  }
+
+}
+
+
+/* PHASE 6 CLINICAL WORKSPACE */
+
+.case-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.case-section-heading .icon-tile {
+  flex-shrink: 0;
+}
+
+input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
