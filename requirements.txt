@@ -12,3 +12,4 @@ pandas
 plotly
 pytest
 httpx
+psutil>=6,<8

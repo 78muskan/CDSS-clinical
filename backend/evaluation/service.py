@@ -1,4 +1,4 @@
-﻿import hashlib
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -10,6 +10,7 @@ from backend.retrieval import (
 )
 
 from backend.evaluation import store
+from backend.retrieval import bypass_retrieval_cache
 
 from backend.evaluation.metrics import (
     page_key,
@@ -260,6 +261,13 @@ def annotate(request):
 
 def run_benchmark(request):
 
+    with bypass_retrieval_cache():
+
+        return _run_uncached_benchmark(request)
+
+
+def _run_uncached_benchmark(request):
+
     current = context()
 
     verify_version(request, current)
@@ -408,6 +416,7 @@ def run_benchmark(request):
             "repeats": request.repeats,
             "model_access_ms": model_access_ms,
             "latency_requested_k": maximum_k,
+            "query_cache_mode": "bypassed",
             "latency": timing_summary([
                 item["latency_ms"]
                 for item in timings
@@ -421,6 +430,13 @@ def run_benchmark(request):
 
 
 def run_answer_audit(request):
+
+    with bypass_retrieval_cache():
+
+        return _run_uncached_answer_audit(request)
+
+
+def _run_uncached_answer_audit(request):
 
     from backend.generator import generate_answer
 

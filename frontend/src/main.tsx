@@ -1,4 +1,5 @@
 import React from "react";
+import axios from "axios";
 import ReactDOM from "react-dom/client";
 
 import {
@@ -23,7 +24,27 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 10000,
-      retry: 1,
+      retry: (failureCount, error) => {
+
+        if (axios.isAxiosError(error)) {
+
+          const status = error.response?.status;
+
+          if (
+            status !== undefined &&
+            status >= 400 &&
+            status < 500
+          ) {
+
+            return false;
+
+          }
+
+        }
+
+        return failureCount < 1;
+
+      },
       refetchOnWindowFocus: true
     }
   }

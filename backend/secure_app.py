@@ -1,4 +1,4 @@
-﻿from starlette.middleware.cors import CORSMiddleware
+from starlette.middleware.cors import CORSMiddleware
 
 from backend.config import ALLOWED_ORIGINS
 
@@ -32,6 +32,11 @@ original_app.include_router(
     security_router
 )
 
+from backend.performance.router import router as performance_router
+from backend.performance.monitor import PerformanceMiddleware
+
+original_app.include_router(performance_router)
+
 original_app.openapi_schema = None
 
 # Security is evaluated before the existing
@@ -63,3 +68,8 @@ app = CORSMiddleware(
         "Content-Disposition"
     ]
 )
+
+
+# Phase 12 - API performance monitoring
+
+app = PerformanceMiddleware(app)

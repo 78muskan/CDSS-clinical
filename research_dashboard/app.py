@@ -15,6 +15,7 @@ from components.evidence import evidence_page
 from components.performance import performance_page
 from components.history import history_page
 from components.system import system_page
+from components.system_performance import system_performance_page
 from components.reports import reports_page
 from components.advanced_analytics import advanced_analytics_page
 from components.evaluation import evaluation_page
@@ -48,6 +49,7 @@ PAGES = {
 
 if security_user["role"] == "administrator":
     PAGES["Security Administration"] = administration_page
+    PAGES["System Performance"] = system_performance_page
 
 
 with st.sidebar:
