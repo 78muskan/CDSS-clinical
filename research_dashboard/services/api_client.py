@@ -1,4 +1,4 @@
-﻿import requests
+import requests
 
 
 BASE_URL = "http://127.0.0.1:8000"
@@ -13,6 +13,7 @@ class CDSSClient:
     def __init__(self, base_url: str = BASE_URL):
 
         self.base_url = base_url.rstrip("/")
+        self.access_token = None
 
     def request(
         self,
@@ -24,10 +25,18 @@ class CDSSClient:
 
         try:
 
+            headers = dict(kwargs.pop("headers", {}))
+
+            if self.access_token:
+                headers["Authorization"] = (
+                    f"Bearer {self.access_token}"
+                )
+
             response = requests.request(
                 method=method,
                 url=f"{self.base_url}{endpoint}",
                 timeout=timeout,
+                headers=headers,
                 **kwargs
             )
 

@@ -1,0 +1,65 @@
+﻿from starlette.middleware.cors import CORSMiddleware
+
+from backend.config import ALLOWED_ORIGINS
+
+from backend.security import accounts
+
+from backend.security.router import (
+    router as security_router
+)
+
+from backend.security.middleware import (
+    SecurityMiddleware
+)
+
+# Refuse startup if the signing key is unavailable.
+accounts.secret()
+
+accounts.initialize()
+
+# Reuse every existing application route and
+# retain index recovery and document management.
+from backend.document_app import app as original_app
+
+
+if "/auth/login" in original_app.openapi()["paths"]:
+
+    raise RuntimeError(
+        "Authentication routes are already registered"
+    )
+
+original_app.include_router(
+    security_router
+)
+
+original_app.openapi_schema = None
+
+# Security is evaluated before the existing
+# index-sensitive application middleware.
+secured = SecurityMiddleware(
+    original_app
+)
+
+# Outer CORS layer handles browser preflight
+# requests and security error responses.
+app = CORSMiddleware(
+    secured,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=False,
+    allow_methods=[
+        "GET",
+        "HEAD",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+        "OPTIONS"
+    ],
+    allow_headers=[
+        "Authorization",
+        "Content-Type"
+    ],
+    expose_headers=[
+        "Content-Disposition"
+    ]
+)

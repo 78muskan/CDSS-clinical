@@ -1,3 +1,4 @@
+import ReportActions from "../components/reports/ReportActions";
 import { useState, useEffect, useRef } from "react";
 
 import {
@@ -348,6 +349,7 @@ export default function ClinicalAssistant() {
                         answer={item.answer}
                         sources={item.sources}
                       />
+<ReportActions queryId={item.query_id} />
                     </div>
 
                     <p className="muted text-xs mt-4">

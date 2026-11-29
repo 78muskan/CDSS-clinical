@@ -14,6 +14,7 @@ import {
 } from "./providers/ThemeProvider";
 
 import App from "./App";
+import AuthGate from "./security/AuthGate";
 import { EvidenceProvider } from "./providers/EvidenceProvider";
 
 import "./index.css";
@@ -51,9 +52,11 @@ ReactDOM.createRoot(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
+        <AuthGate>
         <EvidenceProvider>
           <Application />
         </EvidenceProvider>
+        </AuthGate>
       </ThemeProvider>
     </QueryClientProvider>
   </React.StrictMode>

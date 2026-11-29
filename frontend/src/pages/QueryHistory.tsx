@@ -1,3 +1,4 @@
+import ReportActions from "../components/reports/ReportActions";
 import { useState } from "react";
 
 import {
@@ -244,6 +245,7 @@ export default function QueryHistory() {
                     answer={item.answer}
                     sources={item.sources}
                   />
+<ReportActions queryId={item.id} />
                 </div>
 
                 <div className="space-y-3 mt-4">

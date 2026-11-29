@@ -6,6 +6,7 @@ from services.api_client import (
 )
 
 from components.ui import apply_styles
+from components.security import require_authentication, administration_page
 
 from components.overview import overview_page
 from components.documents import documents_page
@@ -14,6 +15,7 @@ from components.evidence import evidence_page
 from components.performance import performance_page
 from components.history import history_page
 from components.system import system_page
+from components.reports import reports_page
 from components.advanced_analytics import advanced_analytics_page
 from components.evaluation import evaluation_page
 
@@ -27,7 +29,7 @@ st.set_page_config(
 
 apply_styles()
 
-client = CDSSClient()
+client, security_user = require_authentication()
 
 
 PAGES = {
@@ -39,8 +41,13 @@ PAGES = {
     "Query History": history_page,
     "RAG Evaluation": evaluation_page,
     "Advanced Analytics": advanced_analytics_page,
+    "Research Reports": reports_page,
     "System Monitoring": system_page
 }
+
+
+if security_user["role"] == "administrator":
+    PAGES["Security Administration"] = administration_page
 
 
 with st.sidebar:
@@ -109,11 +116,6 @@ with st.sidebar:
     st.markdown(
         "[Open React application]"
         "(http://127.0.0.1:5173/)"
-    )
-
-    st.markdown(
-        "[Open FastAPI documentation]"
-        "(http://127.0.0.1:8000/docs)"
     )
 
     st.caption(
