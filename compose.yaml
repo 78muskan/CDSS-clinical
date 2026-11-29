@@ -1,0 +1,118 @@
+name: clinical-cdss
+
+services:
+
+  backend:
+
+    build:
+      context: .
+      dockerfile: deploy/backend.Dockerfile
+
+    image: clinical-cdss-backend:local
+
+    env_file:
+      - .env.docker
+
+    environment:
+      PYTHONPATH: /app
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    volumes:
+      - cdss_state:/state
+
+    restart: unless-stopped
+
+    security_opt:
+      - no-new-privileges:true
+
+    stop_grace_period: 60s
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json, urllib.request; r=json.load(urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)); assert r['status']=='online' and r['index_ready']"
+      interval: 30s
+      timeout: 8s
+      retries: 5
+      start_period: 60s
+
+
+  frontend:
+
+    build:
+      context: .
+      dockerfile: deploy/frontend.Dockerfile
+
+    image: clinical-cdss-frontend:local
+
+    ports:
+      - "127.0.0.1:5173:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+
+    restart: unless-stopped
+
+    security_opt:
+      - no-new-privileges:true
+
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/nginx-health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+
+  research:
+
+    build:
+      context: .
+      dockerfile: deploy/streamlit.Dockerfile
+
+    image: clinical-cdss-research:local
+
+    environment:
+      CDSS_API_BASE_URL: http://backend:8000
+
+    ports:
+      - "127.0.0.1:8501:8501"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+
+    restart: unless-stopped
+
+    security_opt:
+      - no-new-privileges:true
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=5).status == 200"
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 30s
+
+
+volumes:
+
+  cdss_state:
+    name: clinical_cdss_state_v1

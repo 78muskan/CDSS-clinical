@@ -13,3 +13,9 @@ plotly
 pytest
 httpx
 psutil>=6,<8
+
+PyJWT>=2.10,<3
+
+argon2-cffi>=23,<26
+
+reportlab>=4,<5

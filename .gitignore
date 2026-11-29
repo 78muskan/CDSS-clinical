@@ -24,3 +24,13 @@ database/*.db
 database/*.db-*
 evaluation/evidence_review.txt
 evaluation/performance_results.json
+
+test_results/
+
+frontend/playwright-report/
+
+frontend/test-results/
+
+frontend/playwright/.cache/
+
+.env.docker

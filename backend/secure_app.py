@@ -39,6 +39,31 @@ original_app.include_router(performance_router)
 
 original_app.openapi_schema = None
 
+
+from fastapi.exceptions import RequestValidationError
+from starlette.responses import JSONResponse
+
+
+@original_app.exception_handler(RequestValidationError)
+async def sanitized_validation_error(request, exc):
+
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": [
+                {
+                    "loc": list(error.get("loc", [])),
+                    "type": error.get(
+                        "type",
+                        "validation_error"
+                    )
+                }
+                for error in exc.errors()
+            ]
+        }
+    )
+
+
 # Security is evaluated before the existing
 # index-sensitive application middleware.
 secured = SecurityMiddleware(
