@@ -1,4 +1,4 @@
-﻿import getpass
+import getpass
 import requests
 
 
@@ -25,9 +25,23 @@ def verify():
 
     print("PASS: Unauthenticated history access blocked")
 
-    username = input("Username: ")
+    while True:
 
-    password = getpass.getpass("Password: ")
+        username = input("Username: ").strip()
+
+        if 1 <= len(username) <= 40:
+            break
+
+        print("Enter a valid registered username.")
+
+    while True:
+
+        password = getpass.getpass("Password: ")
+
+        if 1 <= len(password) <= 128:
+            break
+
+        print("Password cannot be empty or exceed 128 characters.")
 
     response = requests.post(
         BASE + "/auth/login",
@@ -39,6 +53,31 @@ def verify():
     )
 
     del password
+
+    if response.status_code == 422:
+
+        print("Login request validation failed.")
+
+        try:
+
+            errors = response.json().get("detail", [])
+
+            if isinstance(errors, list):
+
+                for error in errors:
+
+                    if isinstance(error, dict):
+
+                        print(
+                            "Field:",
+                            error.get("loc"),
+                            "| Error:",
+                            error.get("type")
+                        )
+
+        except ValueError:
+
+            pass
 
     if response.status_code != 200:
 

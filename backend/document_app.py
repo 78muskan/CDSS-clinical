@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 
 from starlette.responses import JSONResponse
 
@@ -85,3 +85,10 @@ app.add_middleware(
 from backend.routers.evaluation import router as evaluation_router
 
 app.include_router(evaluation_router)
+
+
+# Phase 10 - Professional PDF Reports
+
+from backend.routers.reports import create_report_router
+
+app.include_router(create_report_router(app))
