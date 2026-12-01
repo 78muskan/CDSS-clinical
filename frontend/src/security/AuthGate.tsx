@@ -1,4 +1,9 @@
-﻿import {
+
+import PortalHome from "../portals/PortalHome";
+import type { PortalRole } from "../portals/PortalHome";
+
+import LocalSignup from "./LocalSignup";
+import {
   useEffect,
   useState
 } from "react";
@@ -93,7 +98,21 @@ export default function AuthGate({
   children: ReactNode;
 }) {
 
-  const queryClient = useQueryClient();
+
+    const queryClient = useQueryClient();
+
+    const [portal, setPortal] =
+        useState<PortalRole | null>(null);
+
+
+
+    const portalTitle =
+        portal === "administrator"
+            ? "Administrator Portal"
+            : portal === "doctor"
+                ? "Doctor's Portal"
+                : "Research Lab";
+
 
   const [user, setUser] =
     useState<User | null>(null);
@@ -101,6 +120,7 @@ export default function AuthGate({
   const [username, setUsername] =
     useState("");
 
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [password, setPassword] =
     useState("");
 
@@ -136,6 +156,8 @@ export default function AuthGate({
     queryClient.clear();
 
     setUser(null);
+    setPortal(null);
+
 
     setExpiresAt(null);
 
@@ -214,7 +236,38 @@ export default function AuthGate({
           { username, password }
         );
 
-      accessToken = data.access_token;
+
+    const expectedRole =
+        portal === "administrator"
+            ? "administrator"
+            : "researcher";
+
+    if (data.user.role !== expectedRole) {
+
+        try {
+            await api.post(
+                "/auth/logout",
+                {},
+                {
+                    headers: {
+                        Authorization:
+                            `Bearer ${data.access_token}`
+                    }
+                }
+            );
+        } catch {
+            // Do not grant access to the wrong portal.
+        }
+
+        setError(
+            "This account is not authorized for the selected portal."
+        );
+
+        return;
+    }
+
+    accessToken = data.access_token;
+
 
       queryClient.clear();
 
@@ -365,7 +418,21 @@ export default function AuthGate({
   }
 
 
-  if (!user) {
+
+    if (!user && !portal) {
+        return (
+            <PortalHome
+                onSelectPortal={(selected) => {
+                    setError("");
+                    setPassword("");
+                    setPortal(selected);
+                }}
+            />
+        );
+    }
+
+    if (!user) {
+
 
     return (
 
@@ -393,14 +460,34 @@ export default function AuthGate({
 
           </div>
 
+
+          <button
+            type="button"
+            onClick={() => {
+                setPortal(null);
+                setError("");
+                setPassword("");
+            }}
+            disabled={busy}
+            className="mb-5 text-sm text-teal-300 hover:underline"
+          >
+            &larr; Back to main portal
+          </button>
+
           <h2 className="text-2xl font-semibold">
-            Sign in
+            {portalTitle}
           </h2>
+
+          <p className="mt-2 text-sm text-slate-400">
+            Sign in to continue
+          </p>
+
 
           <p className="text-sm text-slate-400 mt-2 mb-6">
             Authorized researchers and administrators only.
           </p>
 
+          <LocalSignup />
           <form onSubmit={login} className="space-y-4">
 
             <div>
@@ -429,7 +516,7 @@ export default function AuthGate({
 
               <input
                 id="cdss-password"
-                type="password"
+                type={showLoginPassword ? "text" : "password"}
                 autoComplete="current-password"
                 required
                 maxLength={128}
@@ -440,7 +527,12 @@ export default function AuthGate({
 
             </div>
 
-            {error && (
+            <label className="flex gap-2 text-sm"><input type="checkbox" checked={showLoginPassword} onChange={e=>setShowLoginPassword(e.target.checked)}/>Show password or PIN</label>
+
+
+
+    {error && (
+
 
               <p role="alert" className="text-sm text-red-300">
 
