@@ -1,4 +1,5 @@
-﻿import logging
+import sqlite3
+import logging
 
 from typing import Literal
 
@@ -352,3 +353,177 @@ def backup(
     )
 
     return result
+
+
+# Phase 2 - Doctor Registration
+
+
+def validate_demo_doctor_password(password):
+
+    if not 6 <= len(password) <= 128:
+        raise HTTPException(
+            400,
+            "Password must contain 6-128 characters."
+        )
+
+    if not any(c.isdigit() for c in password):
+        raise HTTPException(
+            400,
+            "Password must include at least one digit."
+        )
+
+    if not any(
+        not c.isalnum() and not c.isspace()
+        for c in password
+    ):
+        raise HTTPException(
+            400,
+            "Password must include at least one special symbol."
+        )
+
+
+class DoctorRegistrationRequest(BaseModel):
+
+    username: str = Field(min_length=3, max_length=40)
+    password: str = Field(min_length=6, max_length=128)
+    confirm_password: str = Field(min_length=6, max_length=128)
+
+
+@router.post(
+    "/auth/register/doctor",
+    status_code=201,
+    tags=["Authentication"]
+)
+def register_doctor(payload: DoctorRegistrationRequest):
+
+    validate_demo_doctor_password(payload.password)
+
+
+    if payload.password != payload.confirm_password:
+        raise HTTPException(
+            400, "Passwords do not match"
+        )
+
+    try:
+        username = accounts.validate_username(
+            payload.username
+        )
+
+        hashed = accounts.PASSWORD_HASHER.hash(
+            payload.password
+        )
+
+        with accounts.connection() as db:
+
+            cursor = db.execute(
+                """
+                INSERT INTO users
+                (username, password_hash, role, active, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    username,
+                    hashed,
+                    "doctor",
+                    0,
+                    accounts.timestamp()
+                )
+            )
+
+            user_id = cursor.lastrowid
+
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+
+    except sqlite3.IntegrityError:
+        raise HTTPException(
+            409, "Unable to register this username"
+        )
+
+    accounts.audit(
+        "doctor_registration",
+        user_id=user_id,
+        route="/auth",
+        status=201
+    )
+
+    return {
+        "username": username,
+        "role": "doctor",
+        "status": "pending_approval",
+        "message": "Registration successful. Await administrator approval."
+    }
+
+
+class ResearcherRegistrationRequest(BaseModel):
+
+    username: str = Field(min_length=3, max_length=40)
+    password: str = Field(min_length=6, max_length=128)
+    confirm_password: str = Field(min_length=6, max_length=128)
+
+
+@router.post(
+    "/auth/register/researcher",
+    status_code=201,
+    tags=["Authentication"]
+)
+def register_researcher(payload: ResearcherRegistrationRequest):
+
+    validate_demo_doctor_password(payload.password)
+
+
+    if payload.password != payload.confirm_password:
+        raise HTTPException(
+            400, "Passwords do not match"
+        )
+
+    try:
+        username = accounts.validate_username(
+            payload.username
+        )
+
+        hashed = accounts.PASSWORD_HASHER.hash(
+            payload.password
+        )
+
+        with accounts.connection() as db:
+
+            cursor = db.execute(
+                """
+                INSERT INTO users
+                (username, password_hash, role, active, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    username,
+                    hashed,
+                    "researcher",
+                    0,
+                    accounts.timestamp()
+                )
+            )
+
+            user_id = cursor.lastrowid
+
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+
+    except sqlite3.IntegrityError:
+        raise HTTPException(
+            409, "Unable to register this username"
+        )
+
+    accounts.audit(
+        "researcher_registration",
+        user_id=user_id,
+        route="/auth",
+        status=201
+    )
+
+    return {
+        "username": username,
+        "role": "researcher",
+        "status": "pending_approval",
+        "message": "Registration successful. Await administrator approval."
+    }
+

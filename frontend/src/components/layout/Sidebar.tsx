@@ -1,4 +1,12 @@
-﻿import { NavLink } from "react-router-dom";
+
+import {
+  canAccessPortalPath
+} from "../../security/portalPermissions";
+
+import { ClipboardCheck } from "lucide-react";
+import { Users } from "lucide-react";
+import { useAuthUser } from "../../security/AuthContext";
+import { NavLink } from "react-router-dom";
 
 import {
   Activity,
@@ -24,6 +32,26 @@ export default function Sidebar({
   toggleCollapse,
   closeMobile
 }: SidebarProps) {
+  const brandingUser = useAuthUser();
+
+  const permissionAwareNavigation =
+    navigation.filter(item =>
+      canAccessPortalPath(
+        brandingUser,
+        item.path
+      )
+    );
+
+
+
+
+
+
+
+  const annotationUser = useAuthUser();
+
+  const authUser = useAuthUser();
+
   return (
     <>
       {mobileOpen && (
@@ -57,8 +85,14 @@ export default function Sidebar({
               </div>
               <div className="text-[9px] tracking-widest
                 text-teal-300">
-                RESEARCH PLATFORM
-              </div>
+{brandingUser?.role === "administrator"
+  ? "ADMINISTRATION CONSOLE"
+  : brandingUser?.role === "doctor"
+  ? "CLINICAL DECISION SUPPORT"
+  : brandingUser?.role === "researcher"
+  ? "RESEARCH LAB"
+  : "CLINICAL PLATFORM"}
+</div>
             </div>
           )}
 
@@ -74,12 +108,16 @@ export default function Sidebar({
         {!collapsed && (
           <div className="px-5 text-[10px]
             font-semibold tracking-widest text-slate-500 mb-3">
-            CLINICAL WORKSPACE
-          </div>
+{brandingUser?.role === "administrator"
+  ? "ADMIN WORKSPACE"
+  : brandingUser?.role === "researcher"
+  ? "RESEARCH WORKSPACE"
+  : "CLINICAL WORKSPACE"}
+</div>
         )}
 
         <nav className="space-y-1 px-3">
-          {navigation.map(item => (
+          {permissionAwareNavigation.map(item => (
             <NavLink
               key={item.path}
               to={item.path}
@@ -96,6 +134,46 @@ export default function Sidebar({
               {!collapsed && item.label}
             </NavLink>
           ))}
+        
+          {authUser?.role === "administrator" && (
+            <NavLink
+              to="/account-management"
+              onClick={closeMobile}
+              title="Account Management"
+              aria-label="Account Management"
+              className={({ isActive }) =>
+                `nav-item ${isActive ? "active" : ""}
+                ${collapsed ? "justify-center" : ""}`
+              }
+            >
+              <Users size={19} className="shrink-0" />
+              {!collapsed && "Account Management"}
+            </NavLink>
+          )}
+
+        
+          {annotationUser?.active &&
+           annotationUser.role === "administrator" && (
+
+            <NavLink
+              to="/ground-truth"
+              onClick={closeMobile}
+              title="Ground-Truth Annotation"
+              aria-label="Ground-Truth Annotation"
+              className={({ isActive }) =>
+                `nav-item ${isActive ? "active" : ""}
+                ${collapsed ? "justify-center" : ""}`
+              }
+            >
+
+              <ClipboardCheck size={19} className="shrink-0" />
+
+              {!collapsed && "Ground-Truth Annotation"}
+
+            </NavLink>
+
+          )}
+
         </nav>
 
         <div className="mt-auto p-3 space-y-3">

@@ -37,6 +37,8 @@ from backend.performance.monitor import PerformanceMiddleware
 
 original_app.include_router(performance_router)
 
+from backend.security.local_setup import router as local_setup_router
+original_app.include_router(local_setup_router)
 original_app.openapi_schema = None
 
 

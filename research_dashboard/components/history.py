@@ -1,112 +1,80 @@
-﻿import streamlit as st
 
-from components.ui import (
-    hero,
-    render_result
-)
+import json
+import streamlit as st
+import pandas as pd
 
-from utils.analytics import (
-    history_dataframe,
-    fetch_history_sample,
-    csv_bytes
-)
+from components.ui import hero
 
 
 def history_page(client):
 
     hero(
-        "Research Query History",
-        "Inspect and export persisted research queries "
-        "from the shared SQLite backend."
+        "Research Experiment History",
+        "Inspect and export saved evaluation experiments."
     )
 
-    search = st.text_input(
-        "Search saved questions and answers"
+    records = client.request(
+        "GET", "/evaluation/runs"
     )
 
-    maximum = st.selectbox(
-        "Maximum records to load",
-        options=[50, 100, 200, 500],
-        index=1
-    )
-
-    records = fetch_history_sample(
-        client,
-        maximum=maximum,
-        search=search
-    )
-
-    frame = history_dataframe(records)
-
-    if frame.empty:
+    if not records:
 
         st.info(
-            "No matching research records."
+            "No research experiments saved yet. "
+            "Open RAG Evaluation to run an experiment."
         )
 
         return
 
-    statuses = sorted(
-        frame["status"].dropna().unique().tolist()
+    frame = pd.DataFrame(records)
+
+    search = st.text_input(
+        "Search experiment ID or type"
     )
 
-    selected_status = st.selectbox(
-        "Response status",
-        options=["All"] + statuses
-    )
+    if search:
 
-    if selected_status != "All":
+        mask = (
+            frame["id"].astype(str).str.contains(
+                search, case=False, regex=False
+            )
+            |
+            frame["kind"].astype(str).str.contains(
+                search, case=False, regex=False
+            )
+        )
 
-        frame = frame[
-            frame["status"] == selected_status
-        ]
+        frame = frame[mask]
 
-    st.write(
-        f"Showing {len(frame)} matching records."
+    st.metric(
+        "Saved experiments",
+        len(frame)
     )
 
     st.dataframe(
-        frame[
-            [
-                "id",
-                "question",
-                "status",
-                "model",
-                "latency",
-                "created_at"
-            ]
-        ],
+        frame,
         hide_index=True,
         use_container_width=True
     )
 
-    st.download_button(
-        "Export displayed research history",
-        data=csv_bytes(frame),
-        file_name="research_query_history.csv",
-        mime="text/csv"
-    )
-
     if frame.empty:
-
         return
 
-    selected_id = st.selectbox(
-        "Inspect research record",
-        options=frame["id"].tolist()
+    selected = st.selectbox(
+        "Inspect experiment",
+        frame["id"].tolist()
     )
 
-    result = client.history_record(
-        int(selected_id)
+    result = client.request(
+        "GET",
+        f"/evaluation/runs/{selected}"
     )
 
-    st.subheader("Original research question")
+    st.json(result)
 
-    st.text(
-        result.get("question", "")
-    )
-
-    render_result(
-        result,
-        key=f"history_{selected_id}"
+    st.download_button(
+        "Download experiment",
+        data=json.dumps(result, indent=2),
+        file_name=f"experiment-{selected}.json",
+        mime="application/json"
     )

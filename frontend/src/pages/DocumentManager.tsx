@@ -1,4 +1,5 @@
-﻿import {
+import { useAuthUser } from "../security/AuthContext";
+import {
   useEffect,
   useRef,
   useState
@@ -73,6 +74,12 @@ function formatSize(bytes: number | null) {
 
 
 export default function DocumentManager() {
+  const authUser = useAuthUser();
+
+  const canManageDocuments =
+    authUser?.active === true &&
+    authUser.role === "administrator";
+
 
   const queryClient = useQueryClient();
 
@@ -200,6 +207,10 @@ export default function DocumentManager() {
 
     try {
 
+      if (!canManageDocuments) {
+        throw new Error("Administrator permission required.");
+      }
+
       const newJob = await uploadDocument(
         file,
         onProgress
@@ -215,6 +226,7 @@ export default function DocumentManager() {
   }
 
   async function handleReindex() {
+    if (!canManageDocuments) return;
 
     if (locked) return;
 
@@ -240,6 +252,7 @@ export default function DocumentManager() {
   }
 
   async function handleDelete() {
+    if (!canManageDocuments) return;
 
     if (!deleteName || locked) return;
 
@@ -311,7 +324,11 @@ export default function DocumentManager() {
 
       <PageHeading
         title="Medical knowledge base"
-        description="Manage, index and explore trusted medical guidelines."
+        description={
+          canManageDocuments
+            ? "Manage, index and explore trusted medical guidelines."
+            : "Browse and preview trusted medical guidelines."
+        }
         action={
 
           <div className="flex flex-wrap gap-2">
@@ -342,7 +359,7 @@ export default function DocumentManager() {
 
             <Button
               disabled={
-                locked ||
+                !canManageDocuments || locked ||
                 availableCount === 0
               }
               onClick={handleReindex}
@@ -405,10 +422,22 @@ export default function DocumentManager() {
         xl:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]
         gap-5">
 
-        <DocumentUpload
-          disabled={locked}
-          onUpload={handleUpload}
-        />
+        {canManageDocuments ? (
+          <DocumentUpload
+            disabled={locked}
+            onUpload={handleUpload}
+          />
+        ) : (
+          <Card>
+            <h2 className="font-semibold">
+              Read-only medical library
+            </h2>
+            <p className="muted text-sm mt-3">
+              You can browse and preview medical guidelines.
+              Only administrators can upload, delete or rebuild documents.
+            </p>
+          </Card>
+        )}
 
         <IndexingProgress job={job} />
 
@@ -656,7 +685,7 @@ export default function DocumentManager() {
                             className="button
                               button-secondary text-rose-500"
                             disabled={
-                              locked ||
+                              !canManageDocuments || locked ||
                               availableCount <= 1 ||
                               item.status === "missing_pdf"
                             }
@@ -797,7 +826,7 @@ export default function DocumentManager() {
 
               <Button
                 variant="danger"
-                disabled={locked}
+                disabled={!canManageDocuments || locked}
                 onClick={handleDelete}
               >
 

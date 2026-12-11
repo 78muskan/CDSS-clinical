@@ -222,9 +222,7 @@ export default function PortalHome({
             <button
               type="button"
               onClick={() => {
-                window.location.assign(
-                  "http://127.0.0.1:8501/"
-                );
+                onSelectPortal("researcher");
               }}
               className="mt-6 flex items-center gap-3 rounded-xl border border-amber-500 px-5 py-3 font-medium text-amber-300 transition hover:bg-amber-950"
             >

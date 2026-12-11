@@ -1,4 +1,4 @@
-﻿import time
+import time
 import jwt
 import pytest
 
@@ -190,14 +190,42 @@ def test_unauthenticated_history(client):
     assert client.get("/history").status_code == 401
 
 
-def test_authenticated_history(client, users):
+def test_researcher_history_denied(client, users):
 
     response = client.get(
         "/history",
         headers=authorization(users["researcher"])
     )
 
+    assert response.status_code == 403
+
+
+def test_admin_history_allowed(client, users):
+
+    response = client.get(
+        "/history",
+        headers=authorization(users["admin"])
+    )
+
     assert response.status_code == 200
+
+    assert response.json()["user"] == "testadmin"
+
+
+def test_doctor_shared_history_denied(client, users):
+
+    doctor = accounts.create_user(
+        "testdoctor",
+        PASSWORD,
+        "doctor"
+    )
+
+    response = client.get(
+        "/history",
+        headers=authorization(doctor)
+    )
+
+    assert response.status_code == 403
 
 
 def test_researcher_delete_denied(client, users):

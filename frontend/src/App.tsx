@@ -1,3 +1,5 @@
+import GroundTruthAnnotation from "./pages/GroundTruthAnnotation";
+import AccountManagementPage from "./pages/AccountManagementPage";
 import {
   BrowserRouter,
   Routes,
@@ -20,6 +22,16 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<MainLayout />}>
+          <Route
+            path="ground-truth"
+            element={<GroundTruthAnnotation />}
+          />
+
+          <Route
+            path="account-management"
+            element={<AccountManagementPage />}
+          />
+
           <Route index element={<Dashboard />} />
 
           <Route path="cases" element={<ClinicalCases />} />

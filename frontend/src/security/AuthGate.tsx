@@ -1,3 +1,7 @@
+import ResearcherSignup from "../portals/ResearcherSignup";
+import ResearchLabHome from "../portals/ResearchLabHome";
+import { AuthContext } from "./AuthContext";
+import DoctorSignup from "../portals/DoctorSignup";
 
 import PortalHome from "../portals/PortalHome";
 import type { PortalRole } from "../portals/PortalHome";
@@ -33,7 +37,7 @@ import {
 interface User {
   id: number;
   username: string;
-  role: "administrator" | "researcher";
+  role: "administrator" | "researcher" | "doctor";
   active: boolean;
 }
 
@@ -100,6 +104,10 @@ export default function AuthGate({
 
 
     const queryClient = useQueryClient();
+
+    const [doctorSignupOpen, setDoctorSignupOpen] =
+        useState(false);
+
 
     const [portal, setPortal] =
         useState<PortalRole | null>(null);
@@ -240,7 +248,9 @@ export default function AuthGate({
     const expectedRole =
         portal === "administrator"
             ? "administrator"
-            : "researcher";
+            : portal === "doctor"
+                ? "doctor"
+                : "researcher";
 
     if (data.user.role !== expectedRole) {
 
@@ -419,6 +429,22 @@ export default function AuthGate({
 
 
 
+    if (!user && portal === "researcher" && doctorSignupOpen) {
+        return (
+            <ResearcherSignup
+                onBack={() => setDoctorSignupOpen(false)}
+            />
+        );
+    }
+
+    if (!user && portal === "doctor" && doctorSignupOpen) {
+        return (
+            <DoctorSignup
+                onBack={() => setDoctorSignupOpen(false)}
+            />
+        );
+    }
+
     if (!user && !portal) {
         return (
             <PortalHome
@@ -484,10 +510,10 @@ export default function AuthGate({
 
 
           <p className="text-sm text-slate-400 mt-2 mb-6">
-            Authorized researchers and administrators only.
+            Authorized clinical and research accounts only.
           </p>
 
-          <LocalSignup />
+          {portal === "administrator" && <LocalSignup />}
           <form onSubmit={login} className="space-y-4">
 
             <div>
@@ -556,6 +582,27 @@ export default function AuthGate({
 
           </form>
 
+          {(portal === "doctor" || portal === "researcher") && (
+            <div className="mt-6 text-center">
+                <p className="text-sm text-slate-400">
+                    New to Clinical AI?
+                </p>
+                <button
+                    type="button"
+                    onClick={() => {
+                        setError("");
+                        setPassword("");
+                        setDoctorSignupOpen(true);
+                    }}
+                    disabled={busy}
+                    className="mt-2 text-sm font-medium text-teal-300 hover:underline"
+                >
+                    {portal === "researcher" ? "Create researcher account" : "Create doctor account"}
+                </button>
+            </div>
+          )}
+
+
           <p className="mt-7 text-xs text-slate-400">
 
             Academic research prototype. No identifiable patient data.
@@ -590,7 +637,10 @@ export default function AuthGate({
 
         <div className="flex items-center gap-4 text-sm">
 
-          {user.role === "administrator" && (
+
+        
+
+{user.role === "administrator" && (
 
             <button onClick={openAdmin}>
 
@@ -705,7 +755,13 @@ export default function AuthGate({
 
       )}
 
-      {children}
+      
+      <AuthContext.Provider value={user}>
+        {user.role === "researcher"
+          ? <ResearchLabHome />
+          : children}
+      </AuthContext.Provider>
+
 
     </>
 

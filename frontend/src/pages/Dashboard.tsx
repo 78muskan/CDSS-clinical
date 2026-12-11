@@ -1,4 +1,14 @@
-﻿import { useQuery } from "@tanstack/react-query";
+
+import DoctorOverview from "./DoctorOverview";
+
+import {
+  useAuthUser as useOverviewRole
+} from "../security/AuthContext";
+
+
+import { useAuthUser } from "../security/AuthContext";
+import { getManagedDocuments } from "../services/documents";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -28,12 +38,54 @@ import {
   getErrorMessage
 } from "../services/api";
 
-export default function Dashboard() {
+function AdministratorOverview() {
+  const authUser = useAuthUser();
+
+  const isAdministrator =
+    authUser?.role === "administrator";
+
   const navigate = useNavigate();
 
   const query = useQuery({
-    queryKey: ["stats"],
-    queryFn: getStats,
+    queryKey: ["stats", authUser?.role],
+    queryFn: async () => {
+
+      if (isAdministrator) {
+        return getStats();
+      }
+
+      const documents = await getManagedDocuments();
+
+      return {
+        indexed_documents: documents.filter(
+          item => item.chunks > 0
+        ).length,
+
+        indexed_chunks: documents.reduce(
+          (total, item) => total + item.chunks, 0
+        ),
+
+        medical_pdfs: documents.filter(
+          item => item.status !== "missing_pdf"
+        ).length,
+
+        health: {
+          index_ready: documents.some(
+            item => item.chunks > 0
+          )
+        },
+
+        queries: {
+          total_queries: null,
+          average_latency: null,
+          average_retrieval_latency: null,
+          generated_answers: null
+        },
+
+        recent_activity: []
+      } as unknown as Awaited<ReturnType<typeof getStats>>;
+
+    },
     refetchInterval: 30000,
     retry: false
   });
@@ -175,7 +227,7 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2
         xl:grid-cols-4 gap-4">
-        {cards.map(item => (
+        {(isAdministrator ? cards : cards.slice(0, 2)).map(item => (
           <Card key={item.title}>
             <div className="flex items-start justify-between gap-3">
               <p className="muted text-sm font-medium">
@@ -221,7 +273,7 @@ export default function Dashboard() {
             </div>
 
             <div className="space-y-3">
-              {pipeline.map(item => (
+              {(isAdministrator ? pipeline : pipeline.slice(0, 2)).map(item => (
                 <div key={item.title}
                   className="soft-surface p-4
                     flex items-center gap-3">
@@ -249,7 +301,8 @@ export default function Dashboard() {
             </p>
           </Card>
 
-          <Card className="xl:col-span-2">
+          {isAdministrator && (
+<Card className="xl:col-span-2">
             <h2 className="font-bold">Recent activity</h2>
             <p className="muted text-xs mt-1">
               Latest persisted research queries
@@ -299,6 +352,7 @@ export default function Dashboard() {
               <ArrowUpRight size={15} />
             </Button>
           </Card>
+          )}
         </div>
       )}
 
@@ -317,6 +371,37 @@ export default function Dashboard() {
         </div>
       </div>
 
+    </div>
+  );
+}
+
+
+export default function Dashboard() {
+
+  const portalUser = useOverviewRole();
+
+  if (!portalUser?.active) {
+    return <p>Authenticated access required.</p>;
+  }
+
+  if (portalUser.role === "administrator") {
+    return <AdministratorOverview />;
+  }
+
+  if (portalUser.role === "doctor") {
+    return <DoctorOverview />;
+  }
+
+  return (
+    <div className="rounded-xl border p-6">
+      <h1 className="text-xl font-bold">
+        Research Workspace
+      </h1>
+
+      <p className="muted mt-3">
+        Open the Research Lab to access
+        evaluation and analytics.
+      </p>
     </div>
   );
 }

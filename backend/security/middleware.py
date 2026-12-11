@@ -1,4 +1,4 @@
-﻿import time
+import time
 import json
 import logging
 
@@ -20,8 +20,12 @@ logger = logging.getLogger(__name__)
 
 PUBLIC_ROUTES = {
     ("GET", "/"),
+    ("GET", "/auth/setup/status"),
     ("GET", "/health"),
-    ("POST", "/auth/login")
+    ("POST", "/auth/login"),
+    ("POST", "/auth/register/doctor"),
+    ("POST", "/auth/register/researcher"),
+    ("POST", "/auth/setup"),
 }
 
 
@@ -49,6 +53,80 @@ def requires_admin(method, path):
         return method in {
             "PUT", "POST", "DELETE", "PATCH"
         }
+
+    return False
+
+
+
+
+# Centralized role-based access policy
+
+def role_allowed(role, method, path):
+
+
+
+    # Knowledge base read-only access.
+    if (
+        role in {"doctor", "researcher"}
+        and method in {"GET", "HEAD"}
+        and (
+            path == "/document-manager"
+            or path.startswith("/document-manager/")
+        )
+        and not requires_admin(method, path)
+    ):
+        return True
+
+    if (
+        role == "researcher"
+        and method == "GET"
+        and path.startswith("/reports/evaluation/")
+        and not requires_admin(method, path)
+    ):
+        return True
+
+    method = method.upper()
+    path = path.rstrip("/") or "/"
+
+    if role == "administrator":
+        return True
+
+    if role not in {"doctor", "researcher"}:
+        return False
+
+    if requires_admin(method, path):
+        return False
+
+    common = {
+        ("GET", "/auth/me"),
+        ("POST", "/auth/logout"),
+        ("POST", "/ask"),
+        ("GET", "/documents")
+    }
+
+    if (method, path) in common:
+        return True
+
+    if role == "doctor":
+        return False
+
+    if role == "researcher":
+
+        if method == "GET" and path == "/stats":
+            return True
+
+        if method == "GET" and (
+            path == "/document-manager"
+            or path.startswith("/document-manager/")
+        ):
+            return True
+
+        if path == "/evaluation" or path.startswith(
+            "/evaluation/"
+        ):
+            return True
+
+        return False
 
     return False
 
@@ -255,7 +333,7 @@ class SecurityMiddleware:
 
         user = None
 
-        if (method, path) == ("POST", "/auth/login"):
+        if method == "POST" and path in {'/auth/register/doctor', '/auth/login', '/auth/setup', '/auth/register/researcher'}:
 
             if not self.limiter.allow(
                 ("login", ip),
@@ -333,6 +411,27 @@ class SecurityMiddleware:
                     scope, receive, send,
                     403,
                     "Administrator permission required"
+                )
+
+                return
+
+            # Centralized RBAC enforcement
+
+            if not role_allowed(
+                user["role"], method, path
+            ):
+
+                await self.record(
+                    scope,
+                    "role_permission_denied",
+                    403,
+                    user
+                )
+
+                await self.reject(
+                    scope, receive, send,
+                    403,
+                    "Permission denied for account role"
                 )
 
                 return

@@ -1,4 +1,4 @@
-﻿import streamlit as st
+import streamlit as st
 
 from services.api_client import (
     CDSSClient,
@@ -24,6 +24,27 @@ def clear_security_session():
 # LOGIN INTERFACE
 # ==========================================
 
+def local_signup_screen():
+    try:
+        available=CDSSClient().request("GET","/auth/setup/status",timeout=5).get("available")
+    except APIError:
+        st.warning("Cannot check setup. Check the local secured backend.")
+        return
+    if not available: return
+    with st.expander("First-time signup - create administrator"):
+        with st.form("local_signup",clear_on_submit=True):
+            name=st.text_input("New username",max_chars=40)
+            pin=st.text_input("6-8 digit PIN",type="password",max_chars=8)
+            confirm=st.text_input("Confirm PIN",type="password",max_chars=8)
+            code=st.text_input("Local setup code",type="password",max_chars=128)
+            submit=st.form_submit_button("Create account")
+        if submit:
+            try:
+                CDSSClient().request("POST","/auth/setup",json={"username":name,"pin":pin,"confirmation":confirm,"setup_code":code})
+                st.success("Account created. Sign in below with your PIN.")
+            except APIError as exc: st.error(str(exc))
+
+
 def login_screen():
 
     st.title("Clinical AI Research Lab")
@@ -36,6 +57,8 @@ def login_screen():
         "Sign in using your administrator "
         "or researcher account."
     )
+
+    local_signup_screen()
 
     left, center, right = st.columns(
         [1, 2, 1]

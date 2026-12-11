@@ -1,4 +1,4 @@
-﻿import os
+import os
 import re
 import time
 import sqlite3
@@ -38,7 +38,7 @@ DUMMY_HASH = PASSWORD_HASHER.hash(
     uuid4().hex
 )
 
-ROLES = {"administrator", "researcher"}
+ROLES = {"administrator", "researcher", "doctor"}
 
 
 class AuthError(Exception):
@@ -108,7 +108,7 @@ def initialize():
                 username TEXT UNIQUE NOT NULL,
                 password_hash TEXT NOT NULL,
                 role TEXT NOT NULL CHECK(
-                    role IN ('administrator', 'researcher')
+                    role IN ('administrator', 'researcher', 'doctor')
                 ),
                 active INTEGER NOT NULL DEFAULT 1,
                 created_at TEXT NOT NULL
@@ -154,12 +154,8 @@ def validate_username(username):
 
 
 def validate_password(password):
-
     if not 14 <= len(password) <= 128:
-
-        raise ValueError(
-            "Password must contain 14-128 characters"
-        )
+        raise ValueError("Password must contain 14-128 characters")
 
 
 def public_user(row):

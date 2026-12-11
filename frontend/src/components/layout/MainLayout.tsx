@@ -1,4 +1,18 @@
-﻿import { useState } from "react";
+
+import {
+  Navigate as PortalRedirect,
+  useLocation as usePortalLocation
+} from "react-router-dom";
+
+import {
+  useAuthUser as useRoutePermissionUser
+} from "../../security/AuthContext";
+
+import {
+  canAccessPortalPath
+} from "../../security/portalPermissions";
+
+import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
@@ -9,6 +23,14 @@ import CommandPalette from "./CommandPalette";
 import { getHealth } from "../../services/api";
 
 export default function MainLayout() {
+
+  const routePermissionUser =
+    useRoutePermissionUser();
+
+  const portalLocation =
+    usePortalLocation();
+
+
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -48,7 +70,18 @@ export default function MainLayout() {
 
         <div className="max-w-[1700px] mx-auto
           p-4 md:p-7">
-          <Outlet />
+          
+{!routePermissionUser?.active ? (
+  <p>Authenticated access required.</p>
+) : canAccessPortalPath(
+  routePermissionUser,
+  portalLocation.pathname
+) ? (
+  <Outlet />
+) : (
+  <PortalRedirect to="/" replace />
+)}
+
         </div>
 
         <footer className="p-5 text-center muted text-xs">

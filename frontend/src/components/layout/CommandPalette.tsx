@@ -1,4 +1,13 @@
-﻿import { useEffect } from "react";
+
+import {
+  useAuthUser as usePalettePermissionUser
+} from "../../security/AuthContext";
+
+import {
+  canAccessPortalPath
+} from "../../security/portalPermissions";
+
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { Command } from "cmdk";
@@ -14,6 +23,19 @@ export default function CommandPalette({
   setOpen: (value: boolean) => void;
 }) {
   const navigate = useNavigate();
+
+  const palettePermissionUser =
+    usePalettePermissionUser();
+
+  const permittedCommands =
+    navigation.filter(item =>
+      canAccessPortalPath(
+        palettePermissionUser,
+        item.path
+      )
+    );
+
+
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
@@ -57,7 +79,7 @@ export default function CommandPalette({
               </Command.Empty>
 
               <Command.Group>
-                {navigation.map(item => (
+                {permittedCommands.map(item => (
                   <Command.Item
                     key={item.path}
                     value={item.label}
