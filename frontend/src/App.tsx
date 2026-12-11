@@ -1,3 +1,5 @@
+import SecurityManagement from "./pages/SecurityManagement";
+import MyProfile from "./pages/MyProfile";
 import GroundTruthAnnotation from "./pages/GroundTruthAnnotation";
 import AccountManagementPage from "./pages/AccountManagementPage";
 import {
@@ -22,6 +24,19 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<MainLayout />}>
+
+          <Route
+            path="security-management"
+            element={<SecurityManagement />}
+          />
+
+
+          <Route
+            path="profile"
+            element={<MyProfile />}
+          />
+
+
           <Route
             path="ground-truth"
             element={<GroundTruthAnnotation />}

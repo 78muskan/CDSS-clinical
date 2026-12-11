@@ -1,3 +1,4 @@
+import { useAuthUser } from "../security/AuthContext";
 import ReportActions from "../components/reports/ReportActions";
 import { useState } from "react";
 
@@ -29,6 +30,8 @@ import {
 
 import {
   getHistory,
+  getDoctorHistory,
+  submitDoctorFeedback,
   deleteHistoryItem,
   clearHistory,
   getErrorMessage
@@ -42,6 +45,22 @@ import {
 } from "../lib/export";
 
 export default function QueryHistory() {
+
+  const historyUser = useAuthUser();
+
+  const isDoctor =
+    historyUser?.role === "doctor";
+
+  const isAdmin =
+    historyUser?.role === "administrator";
+
+  const canRead =
+    historyUser?.active === true &&
+    (isDoctor || isAdmin);
+
+  const [feedbackBusy, setFeedbackBusy] =
+    useState(false);
+
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
 
@@ -53,8 +72,24 @@ export default function QueryHistory() {
   const queryClient = useQueryClient();
 
   const query = useQuery({
-    queryKey: ["history", search],
-    queryFn: () => getHistory(search)
+    queryKey: [
+      isDoctor ? "doctor-history" : "history",
+      historyUser?.id,
+      historyUser?.role,
+      search
+    ],
+    enabled: canRead,
+    queryFn: () => {
+      if (!canRead) {
+        throw new Error("Access denied");
+      }
+
+      return isDoctor
+        ? getDoctorHistory(search)
+        : getHistory(search);
+    },
+    staleTime: 0,
+    gcTime: 0
   });
 
   const records = (query.data || []).filter(item =>
@@ -62,7 +97,12 @@ export default function QueryHistory() {
   );
 
   async function confirmDeletion() {
-    if (deletion === null || busy) return;
+    if (
+      !isAdmin ||
+      !canRead ||
+      deletion === null ||
+      busy
+    ) return;
 
     setBusy(true);
 
@@ -91,7 +131,48 @@ export default function QueryHistory() {
     }
   }
 
+  async function sendDoctorFeedback(
+    queryId: number,
+    value: "helpful" | "not_helpful"
+  ) {
+
+    if (
+      !isDoctor ||
+      !canRead ||
+      feedbackBusy
+    ) return;
+
+    setFeedbackBusy(true);
+
+    try {
+
+      await submitDoctorFeedback(
+        queryId,
+        value
+      );
+
+      await queryClient.invalidateQueries({
+        queryKey: ["doctor-history"]
+      });
+
+      toast.success("Feedback saved");
+
+    } catch (error) {
+
+      toast.error(getErrorMessage(error));
+
+    } finally {
+
+      setFeedbackBusy(false);
+
+    }
+
+  }
+
   function exportCSV() {
+
+    if (!isAdmin || !canRead) return;
+
     const header = [
       "id",
       "question",
@@ -131,12 +212,25 @@ export default function QueryHistory() {
     toast.success("Displayed history exported");
   }
 
+  if (!canRead) {
+    return <ErrorState message="Access denied" />;
+  }
+
   return (
     <div>
       <PageHeading
-        title="Query history"
-        description="Search, inspect and manage stored research responses."
+        title={
+          isDoctor
+            ? "My Query History"
+            : "Query History"
+        }
+        description={
+          isDoctor
+            ? "Review your clinical research questions, answers and evidence."
+            : "Search, inspect and manage authorized research responses."
+        }
         action={
+          isAdmin ? (
           <div className="flex flex-wrap gap-2">
             <Button
               variant="secondary"
@@ -155,6 +249,7 @@ export default function QueryHistory() {
               Clear history
             </Button>
           </div>
+          ) : undefined
         }
       />
 
@@ -224,13 +319,15 @@ export default function QueryHistory() {
                   </div>
                 </div>
 
-                <button
+                {isAdmin && (
+<button
                   className="p-2 text-rose-500"
                   onClick={() => setDeletion(item.id)}
                   aria-label={`Delete query ${item.id}`}
                 >
                   <Trash2 size={17} />
                 </button>
+)}
               </div>
 
               <details className="border-t divider
@@ -245,7 +342,9 @@ export default function QueryHistory() {
                     answer={item.answer}
                     sources={item.sources}
                   />
-<ReportActions queryId={item.id} />
+{isAdmin && (
+                    <ReportActions queryId={item.id} />
+                  )}
                 </div>
 
                 <div className="space-y-3 mt-4">
@@ -256,6 +355,54 @@ export default function QueryHistory() {
                     />
                   ))}
                 </div>
+                {isDoctor && (
+                  <div className="mt-5 space-y-3">
+
+                    <p className="muted text-xs">
+                      Was this evidence summary helpful?
+                    </p>
+
+                    <div className="flex flex-wrap gap-2">
+
+                      <Button
+                        variant="secondary"
+                        disabled={feedbackBusy}
+                        onClick={() =>
+                          sendDoctorFeedback(
+                            item.id,
+                            "helpful"
+                          )
+                        }
+                      >
+                        Helpful
+                      </Button>
+
+                      <Button
+                        variant="secondary"
+                        disabled={feedbackBusy}
+                        onClick={() =>
+                          sendDoctorFeedback(
+                            item.id,
+                            "not_helpful"
+                          )
+                        }
+                      >
+                        Not helpful
+                      </Button>
+
+                    </div>
+
+                    <p className="muted text-xs">
+                      Current feedback: {
+                        item.feedback
+                          ? item.feedback.replaceAll("_", " ")
+                          : "Not submitted"
+                      }
+                    </p>
+
+                  </div>
+                )}
+
               </details>
             </Card>
           ))}
@@ -272,13 +419,13 @@ export default function QueryHistory() {
           <p className="muted text-xs">
             Showing {records.length} records
             from up to 200 matching queries.
-            CSV export includes the displayed records.
+            {isAdmin && "CSV export includes the displayed records."}
           </p>
         </div>
       )}
 
       <Dialog.Root
-        open={deletion !== null}
+        open={isAdmin && deletion !== null}
         onOpenChange={open => {
           if (!open && !busy) setDeletion(null);
         }}

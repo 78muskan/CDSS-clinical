@@ -1,3 +1,5 @@
+import { ShieldCheck as SecurityIcon } from "lucide-react";
+import { UserRound as ProfileIcon } from "lucide-react";
 import {
   LayoutDashboard,
   ClipboardList,
@@ -9,6 +11,13 @@ import {
 } from "lucide-react";
 
 export const navigation = [
+
+  {
+    label: "Security Management",
+    path: "/security-management",
+    icon: SecurityIcon
+  },
+
   {
     label: "Overview",
     path: "/",
@@ -44,5 +53,12 @@ export const navigation = [
     label: "System Information",
     path: "/settings",
     icon: Settings
+  },
+
+  {
+    label: "My Profile",
+    path: "/profile",
+    icon: ProfileIcon
   }
+
 ];

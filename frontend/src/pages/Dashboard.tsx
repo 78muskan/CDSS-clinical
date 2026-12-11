@@ -1,3 +1,4 @@
+import AdminOverview from "./AdminOverview";
 
 import DoctorOverview from "./DoctorOverview";
 
@@ -376,7 +377,7 @@ function AdministratorOverview() {
 }
 
 
-export default function Dashboard() {
+function ExistingDashboard() {
 
   const portalUser = useOverviewRole();
 
@@ -404,4 +405,22 @@ export default function Dashboard() {
       </p>
     </div>
   );
+}
+
+
+export default function Dashboard() {
+
+  const dashboardUser = useAuthUser();
+
+  if (
+    dashboardUser?.active === true &&
+    dashboardUser.role === "administrator"
+  ) {
+
+    return <AdminOverview />;
+
+  }
+
+  return <ExistingDashboard />;
+
 }

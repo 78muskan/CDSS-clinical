@@ -39,7 +39,17 @@ original_app.include_router(performance_router)
 
 from backend.security.local_setup import router as local_setup_router
 original_app.include_router(local_setup_router)
+
+from backend.routers.doctor_history import (
+    router as doctor_history_router
+)
+
+original_app.include_router(
+    doctor_history_router
+)
+
 original_app.openapi_schema = None
+
 
 
 from fastapi.exceptions import RequestValidationError

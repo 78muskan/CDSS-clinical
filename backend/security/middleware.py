@@ -66,6 +66,28 @@ def role_allowed(role, method, path):
 
 
     # Knowledge base read-only access.
+
+    # RBAC-02D: Restrict doctor history to its dedicated API.
+
+    if path == "/doctor" or path.startswith("/doctor/"):
+
+        return (
+            role == "doctor"
+            and (
+                (
+                    method == "GET"
+                    and (
+                        path == "/doctor/history"
+                        or path.startswith("/doctor/history/")
+                    )
+                )
+                or (
+                    method == "POST"
+                    and path == "/doctor/feedback"
+                )
+            )
+        )
+
     if (
         role in {"doctor", "researcher"}
         and method in {"GET", "HEAD"}

@@ -1,3 +1,4 @@
+import DoctorKnowledgeBase from "./DoctorKnowledgeBase";
 import { useAuthUser } from "../security/AuthContext";
 import {
   useEffect,
@@ -73,7 +74,7 @@ function formatSize(bytes: number | null) {
 }
 
 
-export default function DocumentManager() {
+function AdministratorDocumentManager() {
   const authUser = useAuthUser();
 
   const canManageDocuments =
@@ -847,4 +848,35 @@ export default function DocumentManager() {
     </div>
 
   );
+}
+
+
+export default function DocumentManager() {
+
+  const documentUser = useAuthUser();
+
+  if (documentUser?.active !== true) {
+
+    return <ErrorState message="Access denied" />;
+
+  }
+
+  if (documentUser.role === "doctor") {
+
+    return <DoctorKnowledgeBase
+      key={documentUser.id}
+    />;
+
+  }
+
+  if (documentUser.role === "administrator") {
+
+    return <AdministratorDocumentManager
+      key={documentUser.id}
+    />;
+
+  }
+
+  return <ErrorState message="Access denied" />;
+
 }

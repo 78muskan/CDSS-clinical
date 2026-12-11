@@ -1,3 +1,4 @@
+import { useAuthUser } from "../security/AuthContext";
 import ReportActions from "../components/reports/ReportActions";
 import { useState, useEffect, useRef } from "react";
 
@@ -39,6 +40,7 @@ import {
   askQuestion,
   getHealth,
   submitFeedback,
+  submitDoctorFeedback,
   getErrorMessage
 } from "../services/api";
 
@@ -53,7 +55,18 @@ const suggestions = [
   "How do guidelines recommend monitoring hypertension?"
 ];
 
-export default function ClinicalAssistant() {
+function ClinicalAssistantWorkspace() {
+
+  const copilotUser = useAuthUser();
+
+  const isDoctor =
+    copilotUser?.active === true &&
+    copilotUser.role === "doctor";
+
+  const isAdmin =
+    copilotUser?.active === true &&
+    copilotUser.role === "administrator";
+
   const [question, setQuestion] = useState("");
   const [topK, setTopK] = useState(5);
   const [privacyConfirmed, setPrivacyConfirmed] =
@@ -90,6 +103,10 @@ export default function ClinicalAssistant() {
 
       queryClient.invalidateQueries({
         queryKey: ["history"]
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["doctor-history", copilotUser?.id]
       });
     },
 
@@ -193,7 +210,25 @@ export default function ClinicalAssistant() {
     setFeedbackPending(item.query_id);
 
     try {
-      await submitFeedback(item.query_id, value);
+      if (isDoctor) {
+
+        await submitDoctorFeedback(
+          item.query_id,
+          value
+        );
+
+      } else if (isAdmin) {
+
+        await submitFeedback(
+          item.query_id,
+          value
+        );
+
+      } else {
+
+        throw new Error("Access denied");
+
+      }
 
       setFeedback(previous => ({
         ...previous,
@@ -206,6 +241,10 @@ export default function ClinicalAssistant() {
 
       queryClient.invalidateQueries({
         queryKey: ["history"]
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["doctor-history", copilotUser?.id]
       });
 
       toast.success("Feedback saved");
@@ -349,7 +388,9 @@ export default function ClinicalAssistant() {
                         answer={item.answer}
                         sources={item.sources}
                       />
-<ReportActions queryId={item.query_id} />
+{isAdmin && (
+          <ReportActions queryId={item.query_id} />
+        )}
                     </div>
 
                     <p className="muted text-xs mt-4">
@@ -633,4 +674,27 @@ export default function ClinicalAssistant() {
       </div>
     </div>
   );
+}
+
+
+export default function ClinicalAssistant() {
+
+  const user = useAuthUser();
+
+  if (
+    user?.active !== true ||
+    (
+      user.role !== "doctor" &&
+      user.role !== "administrator"
+    )
+  ) {
+
+    return <ErrorState message="Access denied" />;
+
+  }
+
+  return <ClinicalAssistantWorkspace
+    key={`${user.role}:${user.id}`}
+  />;
+
 }

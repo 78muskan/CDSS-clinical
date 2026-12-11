@@ -7,7 +7,11 @@ type PortalUser = {
 const doctorPaths = new Set([
   "/",
   "/assistant",
-  "/documents"
+  "/cases",
+  "/documents",
+  "/evidence",
+  "/history",
+  "/profile"
 ]);
 
 const researcherPaths = new Set([
@@ -33,7 +37,14 @@ export function canAccessPortalPath(
     path.replace(/\/+$/, "") || "/";
 
   if (user.role === "administrator") {
-    return true;
+
+    const clinicalOnlyPaths = new Set([
+      "/assistant",
+      "/cases"
+    ]);
+
+    return !clinicalOnlyPaths.has(normalized);
+
   }
 
   if (user.role === "doctor") {

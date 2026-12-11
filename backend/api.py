@@ -1,4 +1,6 @@
-﻿import logging
+from fastapi import Request
+
+import logging
 import sqlite3
 
 from contextlib import asynccontextmanager
@@ -84,7 +86,32 @@ def health():
     "/ask",
     response_model=AnswerResponse
 )
-def ask(request: QuestionRequest):
+def ask(
+    request: QuestionRequest,
+    http_request: Request
+):
+
+    authenticated_user = getattr(
+        http_request.state,
+        "security_user",
+        None
+    )
+
+    owner_user_id = None
+
+    if authenticated_user is not None:
+
+        owner_user_id = authenticated_user.get("id")
+
+        if (
+            type(owner_user_id) is not int
+            or owner_user_id <= 0
+        ):
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid account identity"
+            )
+
 
     if not get_health()["index_ready"]:
         raise HTTPException(
@@ -95,7 +122,8 @@ def ask(request: QuestionRequest):
     try:
         return process_question(
             request.question,
-            request.top_k
+            request.top_k,
+            owner_user_id=owner_user_id
         )
 
     except APITimeoutError:

@@ -1,4 +1,4 @@
-﻿import axios from "axios";
+import axios from "axios";
 
 import type {
   Health,
@@ -119,4 +119,36 @@ export function getErrorMessage(error: unknown) {
   return error instanceof Error
     ? error.message
     : "An unexpected error occurred.";
+}
+
+
+export async function getDoctorHistory(
+  search = ""
+): Promise<HistoryItem[]> {
+
+  const { data } = await api.get<HistoryItem[]>(
+    "/doctor/history",
+    {
+      params: {
+        search,
+        limit: 200
+      }
+    }
+  );
+
+  return data;
+}
+
+
+
+export async function submitDoctorFeedback(
+  queryId: number,
+  feedback: "helpful" | "not_helpful"
+) {
+
+  await api.post("/doctor/feedback", {
+    query_id: queryId,
+    feedback
+  });
+
 }

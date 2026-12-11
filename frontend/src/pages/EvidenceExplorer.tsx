@@ -1,4 +1,5 @@
-﻿import { useState } from "react";
+import { useAuthUser } from "../security/AuthContext";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import EvidenceCard from "../components/assistant/EvidenceCard";
@@ -13,16 +14,45 @@ import {
 
 import {
   getHistory,
+  getDoctorHistory,
   getErrorMessage
 } from "../services/api";
 
 export default function EvidenceExplorer() {
+
+  const user = useAuthUser();
+
+  const isDoctor = user?.role === "doctor";
+
+  const canRead =
+    user?.active === true &&
+    (
+      user.role === "doctor" ||
+      user.role === "administrator"
+    );
+
   const [search, setSearch] = useState("");
   const [minimum, setMinimum] = useState(-1);
 
   const query = useQuery({
-    queryKey: ["history", ""],
-    queryFn: () => getHistory()
+    queryKey: [
+      isDoctor ? "doctor-history" : "history",
+      user?.id,
+      user?.role,
+      "evidence"
+    ],
+    enabled: canRead,
+    queryFn: () => {
+      if (!canRead) {
+        throw new Error("Access denied");
+      }
+
+      return isDoctor
+        ? getDoctorHistory()
+        : getHistory();
+    },
+    staleTime: 0,
+    gcTime: 0
   });
 
   const passages = (query.data || []).flatMap(item =>
@@ -47,11 +77,19 @@ export default function EvidenceExplorer() {
     );
   });
 
+  if (!canRead) {
+    return <ErrorState message="Access denied" />;
+  }
+
   return (
     <div>
       <PageHeading
         title="Evidence explorer"
-        description="Inspect evidence associated with recent persisted research queries."
+        description={
+          isDoctor
+            ? "Inspect medical evidence associated with your own clinical queries."
+            : "Inspect evidence associated with authorized research queries."
+        }
       />
 
       <Card className="mb-5">
