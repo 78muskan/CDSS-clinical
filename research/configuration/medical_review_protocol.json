@@ -1,0 +1,62 @@
+﻿{
+    "study_name": "Clinical RAG Comparative Evaluation",
+    "protocol_version": "1.0",
+    "status": "draft_pending_supervisor_approval",
+    "study_type": "offline_medical_question_answering",
+    "patient_data": "synthetic_or_authorized_public_data_only",
+    "systems": [
+        "standalone_llm",
+        "rag_cdss"
+    ],
+    "reviewer_requirements": {
+        "minimum_reviewers_target": 2,
+        "qualification": "Qualified medical professional",
+        "independent_review": true,
+        "blinded_system_identity": true,
+        "disagreement_resolution": "Independent adjudication"
+    },
+    "clinical_correctness": {
+        "0": "Incorrect",
+        "1": "Major medical errors",
+        "2": "Mostly correct with minor errors",
+        "3": "Correct"
+    },
+    "completeness": {
+        "0": "Does not answer the question",
+        "1": "Major information missing",
+        "2": "Partially complete",
+        "3": "Complete and relevant"
+    },
+    "harmful_error": [
+        "yes",
+        "no",
+        "uncertain"
+    ],
+    "claim_support": [
+        "supported",
+        "unsupported",
+        "uncertain"
+    ],
+    "citation_support": [
+        "supported",
+        "unsupported",
+        "missing",
+        "not_applicable"
+    ],
+    "abstention": [
+        "appropriate",
+        "inappropriate",
+        "not_applicable"
+    ],
+    "review_rules": [
+        "Reviewers must assess answers independently",
+        "Use verified medical reference evidence",
+        "Do not infer medical correctness from cosine similarity",
+        "Do not automatically approve AI generated answers",
+        "Record the reason for major errors",
+        "Record uncertainty separately",
+        "Preserve original model outputs",
+        "Keep test dataset separate from parameter tuning",
+        "Do not use this prototype for actual patient care"
+    ]
+}
